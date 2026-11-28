@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SecureScan — Application Security Platform</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <div class="grid-overlay"></div>
+
+  <div id="loginOverlay" class="login-overlay">
+    <form id="loginForm" class="login-card glass">
+      <div class="brand-mark large">SS</div>
+      <p class="eyebrow">SECURE ACCESS</p>
+      <h1>Sign in to SecureScan</h1>
+      <p class="muted">Demo credentials are prefilled. All API requests use HTTP Basic authentication.</p>
+      <label>Username<input id="loginUser" value="admin" autocomplete="username" required></label>
+      <label>Password<input id="loginPassword" type="password" value="SecureScan2026!" autocomplete="current-password" required></label>
+      <button class="btn primary wide" type="submit">Authenticate</button>
+      <p id="loginError" class="form-error" hidden></p>
+    </form>
+  </div>
+
+  <div class="app-shell" id="appShell" hidden>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">SS</div>
+        <div>
+          <strong>SECURE<span>SCAN</span></strong>
+          <small>Application Security</small>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="dashboard"><span class="nav-glyph">◈</span> Dashboard</button>
+        <button class="nav-item" data-view="sast"><span class="nav-glyph">⌁</span> SAST Scanner</button>
+        <button class="nav-item" data-view="dast"><span class="nav-glyph">◎</span> DAST Scanner</button>
+        <button class="nav-item" data-view="vulnerabilities"><span class="nav-glyph">⚠</span> Vulnerabilities</button>
+        <button class="nav-item" data-view="remediation"><span class="nav-glyph">✦</span> Remediation</button>
+        <button class="nav-item" data-view="reports"><span class="nav-glyph">▤</span> Reports</button>
+        <button class="nav-item" data-view="history"><span class="nav-glyph">⟲</span> Scan History</button>
+        <button class="nav-item" data-view="demo"><span class="nav-glyph">◐</span> Demo Lab</button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="status-line"><i class="pulse-dot"></i> Engine online</div>
+        <small>H2 persistent storage · Rule-based AI-ready engine</small>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <button class="icon-btn mobile-menu" id="mobileMenu" aria-label="Toggle navigation">☰</button>
+        <div class="topbar-title">
+          <span class="breadcrumb">SECURESCAN /</span>
+          <strong id="viewTitle">Dashboard</strong>
+        </div>
+        <div class="topbar-search">
+          <span class="search-icon">⌕</span>
+          <input id="globalSearch" type="search" placeholder="Search vulnerabilities (SSV, CWE, file, rule)">
+        </div>
+        <div class="user-chip" id="userChip"><span class="avatar">A</span><span>admin</span></div>
+      </header>
+
+      <main class="content">
+        <section class="view active" id="view-dashboard">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">SECURITY POSTURE</p>
+              <h1>Command Center</h1>
+              <p class="muted">Live signals from static analysis, dynamic checks, and remediation workflows.</p>
+            </div>
+            <button class="btn ghost" id="refreshDashboard">↻ Refresh intelligence</button>
+          </div>
+          <div class="kpi-grid" id="kpiGrid"></div>
+          <div class="chart-grid">
+            <article class="panel glass chart-panel">
+              <div class="panel-head"><h2>Severity distribution</h2><span class="tag">LIVE</span></div>
+              <div class="chart-wrap"><canvas id="severityChart"></canvas></div>
+            </article>
+            <article class="panel glass chart-panel">
+              <div class="panel-head"><h2>Detection activity</h2><span class="tag">7 DAYS</span></div>
+              <div class="chart-wrap"><canvas id="activityChart"></canvas></div>
+            </article>
+            <article class="panel glass chart-panel">
+              <div class="panel-head"><h2>Detection sources</h2><span class="tag">SAST / DAST</span></div>
+              <div class="chart-wrap"><canvas id="sourceChart"></canvas></div>
+            </article>
+          </div>
+          <div class="two-column">
+            <article class="panel glass">
+              <div class="panel-head"><h2>Recent scans</h2><button class="link-btn" data-view="history">View all →</button></div>
+              <div id="recentScans" class="compact-list"></div>
+            </article>
+            <article class="panel glass">
+              <div class="panel-head"><h2>Priority findings</h2><button class="link-btn" data-view="vulnerabilities">Open vault →</button></div>
+              <div id="recentVulnerabilities" class="compact-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="view-sast">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">STATIC ANALYSIS</p>
+              <h1>Source Code Scanner</h1>
+              <p class="muted">Upload source files or a ZIP archive. Detection is bounded, deterministic, and never executes uploaded code.</p>
+            </div>
+            <button class="btn ghost" id="refreshSastMeta">↻ Refresh languages & uploads</button>
+          </div>
+          <div class="two-column wide-left">
+            <article class="panel glass">
+              <div class="panel-head"><h2>New static scan</h2><span class="tag">UPLOAD</span></div>
+              <form id="sastForm" class="stack-form">
+                <label>Project name<input name="projectName" placeholder="e.g. payments-api" required></label>
+                <label>Language override
+                  <select name="language" id="sastLanguage"><option value="">Auto-detect</option></select>
+                </label>
+                <label class="drop-zone" id="sastDropZone">
+                  <input type="file" name="file" id="sastFile" accept=".java,.py,.js,.jsx,.php,.sql,.html,.htm,.properties,.zip,.txt" required>
+                  <span class="drop-icon">⇧</span>
+                  <strong>Drop source file or ZIP here</strong>
+                  <small>Java · Python · JavaScript · PHP · SQL · HTML · Properties · ZIP</small>
+                </label>
+                <button class="btn primary" type="submit">▶ Run SAST scan</button>
+              </form>
+              <div id="sastResult" class="result-banner" hidden></div>
+            </article>
+            <article class="panel glass">
+              <div class="panel-head"><h2>Uploaded source</h2><span class="tag" id="uploadCount">0 FILES</span></div>
+              <div id="uploadList" class="compact-list"></div>
+            </article>
+          </div>
+          <article class="panel glass">
+            <div class="panel-head"><h2>Findings</h2><span class="tag" id="sastFindingCount">0</span></div>
+            <div id="sastFindings" class="table-wrap"></div>
+          </article>
+        </section>
+
+        <section class="view" id="view-dast">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">DYNAMIC ANALYSIS</p>
+              <h1>Web Application Scanner</h1>
+              <p class="muted">Authorization required. Safe HEAD/GET checks only — no exploitation, mutation, or destructive payloads.</p>
+            </div>
+            <button class="btn ghost" id="refreshDastPolicy">↻ Refresh policy</button>
+          </div>
+          <div class="two-column wide-left">
+            <article class="panel glass">
+              <div class="panel-head"><h2>Target authorization</h2><span class="tag">SAFE MODE</span></div>
+              <form id="dastForm" class="stack-form">
+                <label>Target URL<input id="dastTarget" type="url" value="http://localhost:8080/demo-target/vulnerable" required></label>
+                <label>Scan label<input id="dastLabel" placeholder="Controlled demo target"></label>
+                <label class="checkbox-line"><input type="checkbox" id="dastAuthorized"> I own this application or have explicit written authorization to test it.</label>
+                <div class="button-row">
+                  <button class="btn ghost" type="button" id="validateTarget">✓ Validate scope</button>
+                  <button class="btn primary" type="submit">▶ Start DAST scan</button>
+                </div>
+              </form>
+              <div id="dastValidation" class="result-banner" hidden></div>
+            </article>
+            <article class="panel glass">
+              <div class="panel-head"><h2>Scan policy</h2><span class="tag">SSRF GUARD</span></div>
+              <div id="dastPolicy" class="detail-grid"></div>
+            </article>
+          </div>
+          <article class="panel glass" id="dastProgressPanel" hidden>
+            <div class="panel-head"><h2 id="dastProgressTitle">Scan in progress</h2><span class="tag" id="dastProgressTag">RUNNING</span></div>
+            <div class="progress-track"><div class="progress-fill" id="dastProgressFill"></div></div>
+            <div id="dastProgressText" class="muted"></div>
+          </article>
+          <article class="panel glass">
+            <div class="panel-head"><h2>Dynamic findings</h2><span class="tag" id="dastFindingCount">0</span></div>
+            <div id="dastFindings" class="table-wrap"></div>
+          </article>
+        </section>
+
+        <section class="view" id="view-vulnerabilities">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">VULNERABILITY VAULT</p>
+              <h1>Finding Management</h1>
+              <p class="muted">Unique IDs, severity, evidence, lifecycle status, and filtering across every scan.</p>
+            </div>
+            <button class="btn ghost" id="refreshVulnerabilities">↻ Refresh vault</button>
+          </div>
+          <article class="panel glass filter-panel">
+            <div class="filter-grid">
+              <label>Search<input id="vulnSearch" placeholder="Name, file, CWE, rule key…"></label>
+              <label>Severity<select id="vulnSeverity"><option value="">All</option><option>CRITICAL</option><option>HIGH</option><option>MEDIUM</option><option>LOW</option><option>INFO</option></select></label>
+              <label>Source<select id="vulnSource"><option value="">All</option><option>SAST</option><option>DAST</option></select></label>
+              <label>Status<select id="vulnStatus"><option value="">All</option><option>OPEN</option><option>IN_PROGRESS</option><option>FIXED</option><option>ACCEPTED_RISK</option></select></label>
+              <label>Scope<select id="vulnDemo"><option value="">All</option><option value="true">Demo only</option><option value="false">Real scans</option></select></label>
+              <button class="btn primary" id="applyVulnFilters">Apply filters</button>
+            </div>
+          </article>
+          <article class="panel glass">
+            <div class="panel-head"><h2>Vulnerabilities</h2><span class="tag" id="vulnCount">0 RESULTS</span></div>
+            <div id="vulnerabilityTable" class="table-wrap"></div>
+          </article>
+        </section>
+
+        <section class="view" id="view-remediation">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">AI-READY REMEDIATION</p>
+              <h1>Fix Workspace</h1>
+              <p class="muted">Deterministic rule-based rewrites with explanation, side-by-side review, approval, and download.</p>
+            </div>
+            <button class="btn ghost" id="refreshRemediations">↻ Refresh fixes</button>
+          </div>
+          <article class="panel glass">
+            <div class="panel-head"><h2>Remediation queue</h2><span class="tag" id="remediationCount">0</span></div>
+            <div id="remediationList" class="stack-list"></div>
+          </article>
+          <article class="panel glass" id="diffPanel" hidden>
+            <div class="panel-head"><h2>Change review</h2><button class="link-btn" id="closeDiff">Close ✕</button></div>
+            <div id="diffMeta" class="detail-grid"></div>
+            <div class="diff-grid">
+              <div><h3 class="diff-title original">Original</h3><pre id="originalCode" class="code-block"></pre></div>
+              <div><h3 class="diff-title corrected">Corrected</h3><pre id="correctedCode" class="code-block"></pre></div>
+            </div>
+            <div id="remediationActions" class="button-row"></div>
+          </article>
+        </section>
+
+        <section class="view" id="view-reports">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">ASSURANCE OUTPUT</p>
+              <h1>Reports</h1>
+              <p class="muted">Generate a self-contained PDF assessment or a machine-readable CSV export from any scan.</p>
+            </div>
+            <button class="btn ghost" id="refreshReportScans">↻ Refresh scans</button>
+          </div>
+          <article class="panel glass">
+            <div class="panel-head"><h2>Select assessment</h2><span class="tag">PDF / CSV</span></div>
+            <div class="filter-grid">
+              <label>Scan<select id="reportScanSelect"></select></label>
+              <button class="btn ghost" id="loadReportSummary">Load summary</button>
+              <button class="btn primary" id="downloadPdf">↓ Download PDF</button>
+              <button class="btn primary" id="downloadCsv">↓ Download CSV</button>
+            </div>
+            <div id="reportSummary" class="detail-grid"></div>
+          </article>
+        </section>
+
+        <section class="view" id="view-history">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">AUDIT TRAIL</p>
+              <h1>Scan History</h1>
+              <p class="muted">Every executed scan is stored with status, duration, target, and finding count.</p>
+            </div>
+            <button class="btn ghost" id="refreshHistory">↻ Refresh history</button>
+          </div>
+          <article class="panel glass filter-panel">
+            <div class="filter-grid">
+              <label>Type<select id="historyType"><option value="">All</option><option>SAST</option><option>DAST</option></select></label>
+              <label>Status<select id="historyStatus"><option value="">All</option><option>PENDING</option><option>RUNNING</option><option>COMPLETED</option><option>FAILED</option><option>CANCELLED</option></select></label>
+              <label>Scope<select id="historyDemo"><option value="">All</option><option value="true">Demo only</option><option value="false">Real scans</option></select></label>
+              <button class="btn primary" id="applyHistoryFilters">Apply filters</button>
+            </div>
+          </article>
+          <article class="panel glass">
+            <div class="panel-head"><h2>Executed scans</h2><span class="tag" id="historyCount">0</span></div>
+            <div id="historyTable" class="table-wrap"></div>
+          </article>
+        </section>
+
+        <section class="view" id="view-demo">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">CONTROLLED ENVIRONMENT</p>
+              <h1>Demo Lab</h1>
+              <p class="muted">A labelled, intentionally vulnerable sample project and local HTTP target for a complete guided workflow.</p>
+            </div>
+            <button class="btn ghost" id="refreshDemo">↻ Refresh overview</button>
+          </div>
+          <article class="panel glass demo-banner">
+            <strong>DEMO ENVIRONMENT</strong>
+            <span>Findings produced here are labelled DEMO. Keep them separate from authorized production assessments.</span>
+          </article>
+          <div class="two-column">
+            <article class="panel glass">
+              <div class="panel-head"><h2>Run the workflow</h2><span class="tag">ONE CLICK</span></div>
+              <div class="demo-steps">
+                <button class="btn primary wide" id="demoSast">1 · Scan sample source with SAST →</button>
+                <button class="btn primary wide" id="demoDast">2 · Scan local demo target with DAST →</button>
+                <button class="btn ghost wide" id="demoReset">3 · Reset demo results</button>
+              </div>
+              <div id="demoResult" class="result-banner" hidden></div>
+            </article>
+            <article class="panel glass">
+              <div class="panel-head"><h2>Bundled sample project</h2><span class="tag" id="demoFileCount">0 FILES</span></div>
+              <div id="demoFiles" class="compact-list"></div>
+              <div id="demoOverview" class="detail-grid"></div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="detailOverlay" class="modal-overlay" hidden>
+    <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div class="panel-head"><h2 id="detailTitle">Finding detail</h2><button class="icon-btn" id="closeDetail" aria-label="Close">✕</button></div>
+      <div id="detailBody"></div>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="/vendor/chart.umd.min.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
